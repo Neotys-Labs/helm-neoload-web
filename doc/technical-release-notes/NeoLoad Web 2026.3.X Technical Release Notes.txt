@@ -14,9 +14,3 @@ Outbound Git connections are restricted by default (LOAD-40743). The backend blo
 NeoLoad Web 2026.3.1 Technical Release Notes
 
 Chart version 3.2.1. Public images use tag 2026.3.1 on neotys/neoload-web-backend, neotys/neoload-web-frontend, neotys/neoload-web-backend-utilities, and neotys/neoload-web-mcp.
-
-Resolved issues
-LOAD-41931 - Resolved an issue where removing a member from a SCIM group on NeoLoad Web on-premise returned HTTP 500 when updating user roles and permissions.
-
-Security
-Updated third-party dependencies in the backend and backend utilities images to address known vulnerabilities (CVEs), including Hazelcast 5.7.0 in the default tinyserver image (LOAD-42055).
