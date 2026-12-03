@@ -40,12 +40,8 @@ Chart version 3.1.2. Public images use tag 2026.2.2 on neotys/neoload-web-backen
 
 Hazelcast
 
-The cluster port moved from 6801 to 6901 (LOAD-41749) to prevent old and new backend nodes from joining during the Hazelcast 5.7.0 upgrade.
-
-Resolved issues
-
-LOAD-41931 - Support role and permissions update on-premise.
+The cluster port moved from 6801 to 6901 to prevent old and new backend nodes from joining during the Hazelcast 5.7.0 upgrade.
 
 Security
 
-Migrated on-premise container images (backend, frontend, backend utilities) to Chainguard base images (LOAD-41610), removed the PhantomJS base image (LOAD-41560), and updated third-party dependencies (including Playwright 1.63.0) to address known vulnerabilities (CVEs).
+Address known vulnerabilities (CVEs).
