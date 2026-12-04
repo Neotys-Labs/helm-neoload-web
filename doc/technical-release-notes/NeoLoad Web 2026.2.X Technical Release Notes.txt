@@ -33,3 +33,15 @@ LOAD-38462 - Resolved an issue where NeoLoad Web displayed years instead of time
 Security
 
 Updated third-party dependencies to fix known vulnerabilities (CVEs), including Apache CXF 4.2.2 and Netty 4.1.137.Final.
+
+NeoLoad Web 2026.2.2 Technical Release Notes
+
+Chart version 3.1.2. Public images use tag 2026.2.2 on neotys/neoload-web-backend, neotys/neoload-web-frontend, and neotys/neoload-web-backend-utilities.
+
+Hazelcast
+
+The cluster port moved from 6801 to 6901 to prevent old and new backend nodes from joining during the Hazelcast 5.7.0 upgrade.
+
+Security
+
+Address known vulnerabilities (CVEs).
