@@ -370,3 +370,67 @@ tests:
             name: CORS_ALLOWED_ORIGIN_PATTERN
             value: "http://.*.example.com,http://RELEASE-NAME-nlweb-svc-webapp.default.svc.cluster.local"
           any: true
+
+  - it: should keep one hardcoded backend env entry when others does not set it
+    release:
+      namespace: default
+    set:
+      services.webapp.host: myapp.example.com
+      services.api.host: myapi.example.com
+      services.files.host: myfiles.example.com
+      domain: .example.com
+      ingress.enabled: false
+      neoload.configuration.backend.mongo.host: mymongo.example.com
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "DEPLOYMENT_TYPE")]
+          value:
+            name: DEPLOYMENT_TYPE
+            value: helm/kubernetes
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "NEOLOAD_WEB_URL_NEXT_GEN")]
+          value:
+            name: NEOLOAD_WEB_URL_NEXT_GEN
+            value: http://myapp.example.com
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN")]
+          value:
+            name: NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN
+            value: http://myapp.example.com/public
+
+  - it: should use backend.others when it already sets deployment type and next-gen URLs
+    release:
+      namespace: default
+    set:
+      services.webapp.host: myapp.example.com
+      services.api.host: myapi.example.com
+      services.files.host: myfiles.example.com
+      domain: .example.com
+      ingress.enabled: false
+      neoload.configuration.externalTlsTermination: true
+      neoload.configuration.backend.mongo.host: mymongo.example.com
+      neoload.configuration.backend.others.DEPLOYMENT_TYPE: rosa/internal
+      neoload.configuration.backend.others.NEOLOAD_WEB_URL_NEXT_GEN: https://myapp.example.com
+      neoload.configuration.backend.others.NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN: https://myapp.example.com/public
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "DEPLOYMENT_TYPE")]
+          value:
+            name: DEPLOYMENT_TYPE
+            value: rosa/internal
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "NEOLOAD_WEB_URL_NEXT_GEN")]
+          value:
+            name: NEOLOAD_WEB_URL_NEXT_GEN
+            value: https://myapp.example.com
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN")]
+          value:
+            name: NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN
+            value: https://myapp.example.com/public
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DEPLOYMENT_TYPE
+            value: helm/kubernetes
+          any: true
