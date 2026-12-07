@@ -56,8 +56,10 @@ spec:
               value: {{ .Values.neoload.configuration.backendUtilities.java.xmx }}
             - name: WEB_CRAWLER_API_POOL_MAX_SIZE
               value: '2'
+            {{- if or (not .Values.neoload.configuration.backendUtilities.others) (not .Values.neoload.configuration.backendUtilities.others.DEPLOYMENT_TYPE) }}
             - name: DEPLOYMENT_TYPE
               value: "helm/kubernetes"
+            {{- end }}
             - name: HA
               value: "true"
             - name: START_MODE
