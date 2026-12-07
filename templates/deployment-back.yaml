@@ -96,10 +96,14 @@ spec:
               value: {{ .Values.neoload.configuration.backend.mongo.poolSize | quote }}
             - name: NEOLOAD_WEB_PUBLIC_URL
               value: {{ printf "%s%s" (include "nlweb.helpers.getScheme" .) (include "nlweb.webapp.host" .) | required "NeoLoad Web Public URL (.Values.services.webapp.host) value is required." | quote }}
+            {{- if or (not .Values.neoload.configuration.backend.others) (not .Values.neoload.configuration.backend.others.NEOLOAD_WEB_URL_NEXT_GEN) }}
             - name: NEOLOAD_WEB_URL_NEXT_GEN
               value: {{ printf "%s%s" (include "nlweb.helpers.getScheme" .) (include "nlweb.webapp.host" .) | required "NeoLoad Web Public URL (.Values.services.webapp.host) value is required." | quote }}
+            {{- end }}
+            {{- if or (not .Values.neoload.configuration.backend.others) (not .Values.neoload.configuration.backend.others.NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN) }}
             - name: NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN
               value: {{ printf "%s%s/public" (include "nlweb.helpers.getScheme" .) (include "nlweb.webapp.host" .) | required "NeoLoad Web Public URL (.Values.services.webapp.host) value is required." | quote }}
+            {{- end }}
             - name: NEOLOAD_WEB_PUBLIC_URL_NEXT_GEN_KUB
               {{- if .Values.neoload.configuration.backend.useFqdn }}
               value: "http://{{ include "nlweb.fullname" . }}-svc-webapp.{{ .Release.Namespace }}.svc.cluster.local/public"
@@ -134,8 +138,10 @@ spec:
                 secretKeyRef:
                   name: {{ include "nlweb.secrets.key.name" . }}
                   key: internalTokenSecret
+            {{- if or (not .Values.neoload.configuration.backend.others) (not .Values.neoload.configuration.backend.others.DEPLOYMENT_TYPE) }}
             - name: DEPLOYMENT_TYPE
               value: "helm/kubernetes"
+            {{- end }}
             - name: HA
               value: "true"
             - name: START_MODE

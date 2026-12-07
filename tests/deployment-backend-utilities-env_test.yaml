@@ -1,0 +1,31 @@
+suite: test backend utilities env
+templates:
+  - deployment-backend-utilities.yaml
+tests:
+  - it: should keep hardcoded DEPLOYMENT_TYPE when others does not set it
+    release:
+      namespace: default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "DEPLOYMENT_TYPE")]
+          value:
+            name: DEPLOYMENT_TYPE
+            value: helm/kubernetes
+
+  - it: should use backendUtilities.others when it already sets DEPLOYMENT_TYPE
+    release:
+      namespace: default
+    set:
+      neoload.configuration.backendUtilities.others.DEPLOYMENT_TYPE: rosa/internal
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "DEPLOYMENT_TYPE")]
+          value:
+            name: DEPLOYMENT_TYPE
+            value: rosa/internal
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DEPLOYMENT_TYPE
+            value: helm/kubernetes
+          any: true
