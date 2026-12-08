@@ -27,7 +27,7 @@ The cluster port moved from 6801 to 6901 to prevent old and new backend nodes fr
 
 Helm
 
-[LOAD-42260] - Skip hardcoded backend environment variables when others already sets the name (Helm 4 Server-Side Apply compatibility).
+Skip hardcoded backend environment variables when others already sets the name (Helm 4 Server-Side Apply compatibility).
 
 Security
 
