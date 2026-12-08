@@ -16,3 +16,19 @@ NeoLoad Web 2026.1.1 Technical Release Notes
 NeoLoad Web 2026.1.2 Technical Release Notes
 
 [LOAD-38254] - Bundle Inter font locally to support restricted network environments
+
+NeoLoad Web 2026.1.3 Technical Release Notes
+
+Chart version 3.0.6. Public images use tag 2026.1.3 on neotys/neoload-web-backend, neotys/neoload-web-frontend, and neotys/neoload-web-backend-utilities.
+
+Hazelcast
+
+The cluster port moved from 6801 to 6901 to prevent old and new backend nodes from joining during the Hazelcast 5.7.0 upgrade.
+
+Helm
+
+[LOAD-42260] - Skip hardcoded backend environment variables when others already sets the name (Helm 4 Server-Side Apply compatibility).
+
+Security
+
+Address known vulnerabilities (CVEs), including Chainguard frontend base image migration and updated backend dependencies.
