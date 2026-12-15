@@ -45,3 +45,9 @@ The cluster port moved from 6801 to 6901 to prevent old and new backend nodes fr
 Security
 
 Address known vulnerabilities (CVEs).
+
+Chart 3.1.3
+
+Helm
+
+Skip hardcoded backend environment variables when others already sets the name (Helm 4 Server-Side Apply compatibility). Application version stays 2026.2.2.
