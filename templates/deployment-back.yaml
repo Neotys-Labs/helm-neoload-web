@@ -97,8 +97,10 @@ spec:
                 secretKeyRef:
                   name: {{ include "nlweb.secrets.key.name" . }}
                   key: internalTokenSecret
+            {{- if or (not .Values.neoload.configuration.backend.others) (not .Values.neoload.configuration.backend.others.DEPLOYMENT_TYPE) }}
             - name: DEPLOYMENT_TYPE
               value: "helm/kubernetes"
+            {{- end }}
             - name: HA
               value: "true"
             - name: START_MODE

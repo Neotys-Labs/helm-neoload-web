@@ -15,3 +15,9 @@ This version includes security fixes.
 NeoLoad Web 2025.2.3 Technical Release Notes
 
 LOAD-35135 - Single sign-on fix related to MIME compliant encoding
+
+Chart 2.20.5
+
+Helm
+
+Skip hardcoded environment variables when others already sets the name (Helm 4 Server-Side Apply compatibility). Application version stays 2025.2.3.

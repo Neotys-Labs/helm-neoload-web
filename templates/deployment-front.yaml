@@ -45,8 +45,10 @@ spec:
           env:
             - name: MEMORY_MAX
               value: {{ .Values.neoload.configuration.frontend.java.xmx }}
+            {{- if or (not .Values.neoload.configuration.frontend.others) (not .Values.neoload.configuration.frontend.others.DEPLOYMENT_TYPE) }}
             - name: DEPLOYMENT_TYPE
               value: "helm/kubernetes"
+            {{- end }}
             - name: HA
               value: "true"
             - name: HAZELCAST_KUBERNETES_RESOLVE_NOT_READY_ADDRESSES
