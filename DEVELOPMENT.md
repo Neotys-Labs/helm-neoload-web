@@ -20,3 +20,16 @@ Common commands:
 # Run all unit tests
 helm unittest ./
 ```
+
+## Branching and release model
+
+- `master` is the default branch for next-release chart development.
+- Maintenance branches follow the `stable/v_<YYYY>_<M>_x` convention aligned with NeoLoad Web On-Premise release lines:
+  - `stable/v_2026_1_x`: Helm chart `3.0.x` (`appVersion` `2026.1.x`)
+  - `stable/v_2026_2_x`: Helm chart `3.1.x` (`appVersion` `2026.2.x`)
+  - `stable/v_2026_3_x`: Helm chart `3.2.x` (`appVersion` `2026.3.x`)
+- Each branch keeps semantic versioning for the chart (`version` in `Chart.yaml`) and pins the target NeoLoad Web public version in `appVersion`.
+- `master` and `stable/*` branches are protected against deletion and force-push.
+- Publishing via `.github/workflows/publish-chart.yaml`:
+  - `development` and `incubator` channels can run from `master`, feature branches, or `stable/*` branches.
+  - `stable` channel is restricted to `stable/*` branches.
