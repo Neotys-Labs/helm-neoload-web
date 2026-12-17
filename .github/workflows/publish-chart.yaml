@@ -17,7 +17,7 @@ on:
           - stable
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: publish-chart-${{ github.workflow }}-${{ inputs.channel }}
@@ -148,6 +148,16 @@ jobs:
             curl --fail-with-body --data-binary "@${chart_file}" "${endpoint}api/charts" -is --basic -u "${CHARTMUSEUM_USERNAME}:${CHARTMUSEUM_PASSWORD}"
           done
 
+      - name: Publish immutable chart tag and latest stable tag
+        id: release-tags
+        if: steps.publish.outcome == 'success' && inputs.channel == 'stable'
+        shell: bash
+        env:
+          INPUT_BRANCH: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ steps.version.outputs.target-version }}
+          INPUT_PUSH: 'true'
+        run: bash .github/scripts/publish-release-tags.sh
+
       - name: Write job summary
         if: steps.publish.outcome == 'success'
         shell: bash
@@ -177,4 +187,8 @@ jobs:
             echo "| Version | ${{ steps.version.outputs.target-version }} |"
             echo "| Channel | ${CHANNEL} |"
             echo "| Repositories | ${repositories} |"
+            if [ "${CHANNEL}" = "stable" ]; then
+              echo "| Git Tag | \`${{ steps.release-tags.outputs.immutable-tag }}\` |"
+              echo "| Latest Tag | \`${{ steps.release-tags.outputs.latest-tag }}\` |"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
