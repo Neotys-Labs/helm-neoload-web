@@ -7,7 +7,7 @@ on:
         description: >-
           development publishes the next {version}-dev.N to the development repository.
           incubator publishes the next {version}-rc.N to development and incubator.
-          stable publishes the Chart.yaml version unchanged to development, incubator, and stable.
+          stable publishes the Chart.yaml version unchanged to development, incubator, and stable (allowed only from stable/* branches).
         type: choice
         required: true
         default: development
@@ -30,6 +30,15 @@ jobs:
     env:
       CHANNEL: ${{ inputs.channel }}
     steps:
+      - name: Validate branch for channel
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${CHANNEL}" = "stable" ] && [[ "${GITHUB_REF}" != refs/heads/stable/* ]]; then
+            echo "::error::Publishing to the stable channel is only allowed from stable/* branches (current ref: ${GITHUB_REF})."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
