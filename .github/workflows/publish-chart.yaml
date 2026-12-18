@@ -153,10 +153,51 @@ jobs:
         if: steps.publish.outcome == 'success' && inputs.channel == 'stable'
         shell: bash
         env:
-          INPUT_BRANCH: ${{ github.ref_name }}
-          INPUT_VERSION: ${{ steps.version.outputs.target-version }}
-          INPUT_PUSH: 'true'
-        run: bash .github/scripts/publish-release-tags.sh
+          BRANCH: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.target-version }}
+        run: |
+          set -euo pipefail
+
+          branch_sanitized=$(printf '%s' "${BRANCH}" | tr '/_.' '-' | tr '[:upper:]' '[:lower:]')
+          branch_slug="${branch_sanitized#stable-}"
+          if [[ -z "${branch_slug}" || ! "${branch_slug}" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "::error::Failed to derive branch slug from '${BRANCH}'"
+            exit 1
+          fi
+          if [[ "${branch_slug}" == "release" || "${branch_slug}" == release-* ]]; then
+            echo "::error::Refusing to publish tag 'latest-${branch_slug}'"
+            exit 1
+          fi
+
+          immutable_tag="${VERSION}"
+          latest_tag="latest-${branch_slug}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch --no-tags origin "refs/tags/${immutable_tag}:refs/tags/${immutable_tag}" 2>/dev/null || true
+          if git rev-parse --verify -q "refs/tags/${immutable_tag}^{commit}" >/dev/null 2>&1; then
+            echo "Immutable tag '${immutable_tag}' already exists; preserving existing tag."
+          else
+            git tag "${immutable_tag}" HEAD
+            git push origin "refs/tags/${immutable_tag}:refs/tags/${immutable_tag}"
+          fi
+
+          release_commit_sha=$(git rev-parse --verify "refs/tags/${immutable_tag}^{commit}")
+          annotation=$(jq -cn \
+            --arg branch "${BRANCH}" \
+            --arg version "${VERSION}" \
+            --arg tag "${immutable_tag}" \
+            --arg baselineCommitSha "${release_commit_sha}" \
+            '{branch: $branch, version: $version, tag: $tag, baselineCommitSha: $baselineCommitSha}')
+
+          git tag -a -f "${latest_tag}" "${release_commit_sha}" -m "${annotation}"
+          git push origin "refs/tags/${latest_tag}:refs/tags/${latest_tag}" --force
+
+          {
+            echo "immutable-tag=${immutable_tag}"
+            echo "latest-tag=${latest_tag}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Write job summary
         if: steps.publish.outcome == 'success'
