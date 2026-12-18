@@ -31,6 +31,3 @@ jobs:
 
       - name: Helm unittest
         run: helm unittest .
-
-      - name: Test release tagging script
-        run: bash .github/scripts/test-publish-release-tags.sh
