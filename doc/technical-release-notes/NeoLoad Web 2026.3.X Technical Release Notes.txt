@@ -14,3 +14,16 @@ Outbound Git connections are restricted by default (LOAD-40743). The backend blo
 NeoLoad Web 2026.3.1 Technical Release Notes
 
 Chart version 3.2.1. Public images use tag 2026.3.1 on neotys/neoload-web-backend, neotys/neoload-web-frontend, neotys/neoload-web-backend-utilities, and neotys/neoload-web-mcp.
+
+NeoLoad Web 2026.3.2 Technical Release Notes
+
+Chart version 3.2.2. Public images use tag 2026.3.2 on neotys/neoload-web-backend, neotys/neoload-web-frontend, neotys/neoload-web-backend-utilities, and neotys/neoload-web-mcp.
+
+Helm
+Skip hardcoded backend and backend-utilities environment variables when `others` already sets the name (Helm 4 Server-Side Apply compatibility).
+
+Bug fixes
+Allow multiple Git credentials without repository URLs.
+
+Security
+Address known vulnerabilities (CVEs), including updated backend dependencies (Jackson, Apache CXF, ClassGraph) and MCP Server dependencies (hono, axios, cross-spawn).
